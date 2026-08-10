@@ -1,0 +1,55 @@
+diff --git a/lib/matplotlib/mlab.py b/lib/matplotlib/mlab.py
+index 3552904c3d..7ba42f7ab2 100644
+--- a/lib/matplotlib/mlab.py
++++ b/lib/matplotlib/mlab.py
+@@ -395,12 +395,12 @@ def _spectral_helper(x, y=None, NFFT=None, Fs=None, detrend_func=None,
+     elif mode == 'psd':
+         result = np.conj(result) * result
+     elif mode == 'magnitude':
+-        result = np.abs(result) / np.abs(window).sum()
++        result = np.abs(result) / window.sum()
+     elif mode == 'angle' or mode == 'phase':
+         # we unwrap the phase later to handle the onesided vs. twosided case
+         result = np.angle(result)
+     elif mode == 'complex':
+-        result /= np.abs(window).sum()
++        result /= window.sum()
+ 
+     if mode == 'psd':
+ 
+@@ -427,7 +427,7 @@ def _spectral_helper(x, y=None, NFFT=None, Fs=None, detrend_func=None,
+             result /= (np.abs(window)**2).sum()
+         else:
+             # In this case, preserve power in the segment, not amplitude
+-            result /= np.abs(window).sum()**2
++            result /= window.sum()**2
+ 
+     t = np.arange(NFFT/2, len(x) - NFFT/2 + 1, NFFT - noverlap)/Fs
+ 
+diff --git a/repro.py b/repro.py
+new file mode 100644
+index 0000000000..ee11a04026
+--- /dev/null
++++ b/repro.py
+@@ -0,0 +1,20 @@
++import numpy as np
++
++def test_window_normalization():
++    # A simple toy window with negative values to demonstrate the issue
++    # Real flattop windows have negative coefficients.
++    window = np.array([-0.1, 0.2, 1.0, 0.2, -0.1])
++    
++    sum_abs_sq = np.abs(window).sum()**2
++    sum_sq = window.sum()**2
++    
++    print(f"np.abs(window).sum()**2: {sum_abs_sq}")
++    print(f"window.sum()**2: {sum_sq}")
++    
++    if not np.isclose(sum_abs_sq, sum_sq):
++        print("CONFIRMED: np.abs(window).sum()**2 differs from window.sum()**2 for window with negative values.")
++    else:
++        print("FAILED: Values are the same.")
++
++if __name__ == "__main__":
++    test_window_normalization()
+\ No newline at end of file

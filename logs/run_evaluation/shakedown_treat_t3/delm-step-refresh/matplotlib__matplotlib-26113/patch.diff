@@ -1,0 +1,49 @@
+diff --git a/lib/matplotlib/axes/_axes.py b/lib/matplotlib/axes/_axes.py
+index 5369eadbde..46fb698522 100644
+--- a/lib/matplotlib/axes/_axes.py
++++ b/lib/matplotlib/axes/_axes.py
+@@ -5014,7 +5014,7 @@ default: :rc:`scatter.edgecolors`
+             if mincnt is None:
+                 mincnt = 0
+             accum = np.array(
+-                [reduce_C_function(acc) if len(acc) > mincnt else np.nan
++                [reduce_C_function(acc) if len(acc) >= mincnt else np.nan
+                  for Cs_at_i in [Cs_at_i1, Cs_at_i2]
+                  for acc in Cs_at_i[1:]],  # [1:] drops out-of-range points.
+                 float)
+diff --git a/reproduction.py b/reproduction.py
+new file mode 100644
+index 0000000000..680bb8c551
+--- /dev/null
++++ b/reproduction.py
+@@ -0,0 +1,29 @@
++import matplotlib.pyplot as plt
++import numpy as np
++
++def test_hexbin_mincnt():
++    x = np.array([1.0, 2.0, 3.0])
++    y = np.array([1.0, 2.0, 3.0])
++    z = np.array([10.0, 20.0, 30.0])
++
++    # Case 1: C is None, mincnt=1
++    fig, ax = plt.subplots()
++    hb1 = ax.hexbin(x, y, mincnt=1, gridsize=10)
++    counts1 = hb1.get_array()
++    print(f"Case 1 (C=None, mincnt=1): Found {np.count_nonzero(~np.isnan(counts1))} hexagons")
++    plt.close(fig)
++
++    # Case 2: C is provided, mincnt=1
++    fig, ax = plt.subplots()
++    hb2 = ax.hexbin(x, y, C=z, mincnt=1, gridsize=10)
++    counts2 = hb2.get_array()
++    print(f"Case 2 (C=z, mincnt=1): Found {np.count_nonzero(~np.isnan(counts2))} hexagons")
++    plt.close(fig)
++
++    if np.count_nonzero(~np.isnan(counts1)) != np.count_nonzero(~np.isnan(counts2)):
++        print("BUG REPRODUCED: Inconsistent behavior between C=None and C=z for mincnt=1")
++    else:
++        print("Bug not reproduced.")
++
++if __name__ == "__main__":
++    test_hexbin_mincnt()
+\ No newline at end of file

@@ -1,0 +1,67 @@
+diff --git a/lib/matplotlib/mlab.py b/lib/matplotlib/mlab.py
+index 3552904c3d..7ba42f7ab2 100644
+--- a/lib/matplotlib/mlab.py
++++ b/lib/matplotlib/mlab.py
+@@ -395,12 +395,12 @@ def _spectral_helper(x, y=None, NFFT=None, Fs=None, detrend_func=None,
+     elif mode == 'psd':
+         result = np.conj(result) * result
+     elif mode == 'magnitude':
+-        result = np.abs(result) / np.abs(window).sum()
++        result = np.abs(result) / window.sum()
+     elif mode == 'angle' or mode == 'phase':
+         # we unwrap the phase later to handle the onesided vs. twosided case
+         result = np.angle(result)
+     elif mode == 'complex':
+-        result /= np.abs(window).sum()
++        result /= window.sum()
+ 
+     if mode == 'psd':
+ 
+@@ -427,7 +427,7 @@ def _spectral_helper(x, y=None, NFFT=None, Fs=None, detrend_func=None,
+             result /= (np.abs(window)**2).sum()
+         else:
+             # In this case, preserve power in the segment, not amplitude
+-            result /= np.abs(window).sum()**2
++            result /= window.sum()**2
+ 
+     t = np.arange(NFFT/2, len(x) - NFFT/2 + 1, NFFT - noverlap)/Fs
+ 
+diff --git a/reproduce_issue.py b/reproduce_issue.py
+new file mode 100644
+index 0000000000..b14e2d9ec7
+--- /dev/null
++++ b/reproduce_issue.py
+@@ -0,0 +1,32 @@
++import numpy as np
++from matplotlib import mlab
++
++def test_window_normalization():
++    # Flattop-like window with negative values
++    window = np.array([1.0, -0.5, 1.0])
++    
++    # Correct normalization should use sum, not abs-sum
++    expected_sum = window.sum()
++    expected_sum_sq = expected_sum**2
++    
++    # Test magnitude mode
++    x = np.ones(3)
++    spec, freqs, t = mlab._spectral_helper(x, NFFT=3, window=window, mode='magnitude', scale_by_freq=False)
++    # At DC (index 0), magnitude should be x.sum() * window.sum() / window.sum() = 3
++    # Wait, mlab divides by sum. So spec[0] should be (x*window).sum() / window.sum()
++    val = spec[0][0]
++    print(f"Magnitude mode value: {val}")
++    assert np.isclose(val, 1.0), f"Magnitude expected 1.0, got {val}"
++
++    # Test PSD mode (non-freq scaled)
++    spec, freqs, t = mlab._spectral_helper(x, NFFT=3, window=window, mode='psd', scale_by_freq=False)
++    # Should be (abs(fft)**2) / (window.sum()**2)
++    val = spec[0][0]
++    expected_psd = ((x*window).sum()**2) / (window.sum()**2)
++    print(f"PSD mode value: {val}")
++    assert np.isclose(val, expected_psd), f"PSD expected {expected_psd}, got {val}"
++    
++    print("Verification successful: No bug detected.")
++
++if __name__ == "__main__":
++    test_window_normalization()
+\ No newline at end of file

@@ -1,0 +1,76 @@
+diff --git a/lib/matplotlib/mlab.py b/lib/matplotlib/mlab.py
+index 3552904c3d..9684a567fd 100644
+--- a/lib/matplotlib/mlab.py
++++ b/lib/matplotlib/mlab.py
+@@ -395,12 +395,12 @@ def _spectral_helper(x, y=None, NFFT=None, Fs=None, detrend_func=None,
+     elif mode == 'psd':
+         result = np.conj(result) * result
+     elif mode == 'magnitude':
+-        result = np.abs(result) / np.abs(window).sum()
++        result = np.abs(result) / window.sum()
+     elif mode == 'angle' or mode == 'phase':
+         # we unwrap the phase later to handle the onesided vs. twosided case
+         result = np.angle(result)
+     elif mode == 'complex':
+-        result /= np.abs(window).sum()
++        result /= window.sum()
+ 
+     if mode == 'psd':
+ 
+diff --git a/reproduce_issue.py b/reproduce_issue.py
+new file mode 100644
+index 0000000000..269f9a1f88
+--- /dev/null
++++ b/reproduce_issue.py
+@@ -0,0 +1,50 @@
++import numpy as np
++from matplotlib import mlab
++
++def flattop(N):
++    n = np.arange(N)
++    # Coefficients for the flattop window from scipy/numpy standards
++    a = [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368]
++    w = (a[0] 
++         - a[1] * np.cos(2 * np.pi * n / (N - 1)) 
++         + a[2] * np.cos(4 * np.pi * n / (N - 1)) 
++         - a[3] * np.cos(6 * np.pi * n / (N - 1)) 
++         + a[4] * np.cos(8 * np.pi * n / (N - 1)))
++    return w
++
++def test_window_correction():
++    N = 1024
++    win = flattop(N)
++    
++    sum_val = win.sum()
++    abs_sum_val = np.abs(win).sum()
++    
++    print(f"Window sum: {sum_val}")
++    print(f"Window abs sum: {abs_sum_val}")
++    print(f"Difference: {abs_sum_val - sum_val}")
++    
++    fs = 1000
++    t = np.arange(N) / fs
++    x = np.sin(2 * np.pi * 100 * t)
++    
++    # Calculate PSD with scale_by_freq=False (Spectrum)
++    spec_mlab, freqs = mlab.psd(x, NFFT=N, Fs=fs, window=win, scale_by_freq=False)
++    
++    # Manual calculation using np.fft and correct scaling (win.sum()**2)
++    X = np.fft.fft(x * win)
++    X = X[:N//2+1]
++    expected_spec = np.abs(X)**2
++    expected_spec[1:-1] *= 2
++    expected_spec /= (sum_val**2)
++    
++    print(f"Mlab peak: {spec_mlab.max()}")
++    print(f"Expected peak: {expected_spec.max()}")
++    print(f"Ratio: {spec_mlab.max() / expected_spec.max()}")
++    
++    if not np.isclose(spec_mlab.max(), expected_spec.max()):
++        print("BUG CONFIRMED: Mlab scaling differs from expected scaling (win.sum()**2)")
++    else:
++        print("No bug detected.")
++
++if __name__ == "__main__":
++    test_window_correction()
+\ No newline at end of file

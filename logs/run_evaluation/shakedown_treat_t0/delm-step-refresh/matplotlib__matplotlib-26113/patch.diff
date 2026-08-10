@@ -1,0 +1,50 @@
+diff --git a/lib/matplotlib/axes/_axes.py b/lib/matplotlib/axes/_axes.py
+index 5369eadbde..46fb698522 100644
+--- a/lib/matplotlib/axes/_axes.py
++++ b/lib/matplotlib/axes/_axes.py
+@@ -5014,7 +5014,7 @@ default: :rc:`scatter.edgecolors`
+             if mincnt is None:
+                 mincnt = 0
+             accum = np.array(
+-                [reduce_C_function(acc) if len(acc) > mincnt else np.nan
++                [reduce_C_function(acc) if len(acc) >= mincnt else np.nan
+                  for Cs_at_i in [Cs_at_i1, Cs_at_i2]
+                  for acc in Cs_at_i[1:]],  # [1:] drops out-of-range points.
+                 float)
+diff --git a/repro_hexbin.py b/repro_hexbin.py
+new file mode 100644
+index 0000000000..e7293707fe
+--- /dev/null
++++ b/repro_hexbin.py
+@@ -0,0 +1,30 @@
++import matplotlib.pyplot as plt
++import numpy as np
++
++def test_hexbin_mincnt_with_c():
++    x = np.array([1, 2, 3])
++    y = np.array([1, 2, 3])
++    c = np.array([1, 1, 1])
++    
++    fig, ax = plt.subplots()
++    # gridsize=3 ensures points are in separate bins
++    hb = ax.hexbin(x, y, C=c, gridsize=3, mincnt=1)
++    
++    offsets = hb.get_offsets()
++    n_bins = len(offsets)
++    
++    print(f"Number of bins with mincnt=1 and C: {n_bins}")
++    
++    # Each point should be in its own bin, so we expect 3 bins.
++    # The reported bug is that it acts like mincnt=2, which would result in 0 bins.
++    assert n_bins == 3, f"Expected 3 bins, got {n_bins}"
++    plt.close(fig)
++
++if __name__ == "__main__":
++    try:
++        test_hexbin_mincnt_with_c()
++        print("Test PASSED")
++    except AssertionError as e:
++        print(f"Test FAILED: {e}")
++    except Exception as e:
++        print(f"An error occurred: {e}")
+\ No newline at end of file
