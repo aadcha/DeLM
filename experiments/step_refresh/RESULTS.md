@@ -108,9 +108,8 @@ Threads passed per task (of 4), in-loop official-eval-script grades:
 
 Independent re-grade of captured patches (clean checkout, official prebuilt
 images in Modal sandboxes): baseline 22/48, treatment 26/47 (one thread
-produced no patch artifact), legacy —/48 (recorded in
-`micro_modal_legacy/official_eval_sandbox/results.json`). Agreement with
-in-loop grades was ±1 slot per arm.
+produced no patch artifact), legacy 24/48 (exact match with in-loop).
+Agreement with in-loop grades was ±1 slot per arm.
 
 **Grading deviation (documented):** `swebench.harness.run_evaluation --modal
 true` was tried first and mass-failed even a gold-identical patch
