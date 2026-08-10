@@ -1,0 +1,100 @@
+{
+  "dataset": "princeton-nlp/SWE-bench_Verified",
+  "split": "test",
+  "selection_seed": 42,
+  "selection_rule": "3 largest repos by instance count (ties alphabetical); within union sample 2 easy/8 medium/2 hard with rng(42), sorted-then-shuffled per stratum, round-robin across repos; smoke = 2 easy from 4th-largest repo with >=2 easy. easy='<15 min fix', medium='15 min - 1 hour', hard='1-4 hours' or '>4 hours'.",
+  "main_repos": [
+    "django/django",
+    "sympy/sympy",
+    "sphinx-doc/sphinx"
+  ],
+  "smoke_repo": "matplotlib/matplotlib",
+  "instances": [
+    {
+      "instance_id": "django__django-11179",
+      "repo": "django/django",
+      "difficulty": "easy",
+      "raw_difficulty": "<15 min fix"
+    },
+    {
+      "instance_id": "sympy__sympy-17655",
+      "repo": "sympy/sympy",
+      "difficulty": "easy",
+      "raw_difficulty": "<15 min fix"
+    },
+    {
+      "instance_id": "django__django-16502",
+      "repo": "django/django",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "sympy__sympy-23262",
+      "repo": "sympy/sympy",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7757",
+      "repo": "sphinx-doc/sphinx",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "django__django-13568",
+      "repo": "django/django",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "sympy__sympy-24066",
+      "repo": "sympy/sympy",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-9602",
+      "repo": "sphinx-doc/sphinx",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "django__django-11815",
+      "repo": "django/django",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "sympy__sympy-21379",
+      "repo": "sympy/sympy",
+      "difficulty": "medium",
+      "raw_difficulty": "15 min - 1 hour"
+    },
+    {
+      "instance_id": "django__django-13449",
+      "repo": "django/django",
+      "difficulty": "hard",
+      "raw_difficulty": "1-4 hours"
+    },
+    {
+      "instance_id": "sympy__sympy-14248",
+      "repo": "sympy/sympy",
+      "difficulty": "hard",
+      "raw_difficulty": "1-4 hours"
+    }
+  ],
+  "smoke_instances": [
+    {
+      "instance_id": "matplotlib__matplotlib-25122",
+      "repo": "matplotlib/matplotlib",
+      "difficulty": "easy",
+      "raw_difficulty": "<15 min fix"
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-26113",
+      "repo": "matplotlib/matplotlib",
+      "difficulty": "easy",
+      "raw_difficulty": "<15 min fix"
+    }
+  ]
+}
