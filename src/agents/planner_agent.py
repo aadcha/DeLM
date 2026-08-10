@@ -239,7 +239,24 @@ class PlannerAgent(BaseAgent):
         
         # Get LLM decision
         logger.info(f"[PlannerAgent] Calling LLM...")
-        resp = await self.llm(prompt, max_tokens=self.planner_max_tokens)
+        try:
+            from src.step_refresh import clear_call_meta, set_call_meta
+            set_call_meta(
+                phase="planner",
+                step=self.attempt,
+                thread_id=self.thread_id,
+                prompt_chars=len(prompt),
+            )
+        except Exception:
+            clear_call_meta = None
+        try:
+            resp = await self.llm(prompt, max_tokens=self.planner_max_tokens)
+        finally:
+            if clear_call_meta is not None:
+                try:
+                    clear_call_meta()
+                except Exception:
+                    pass
         
         # Log response
         response_msg = f"\n{'='*80}\n[PlannerAgent Attempt {self.attempt}] RAW RESPONSE:\n{'='*80}\n{resp}\n{'='*80}\n"
