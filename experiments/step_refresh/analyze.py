@@ -26,12 +26,23 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from src.step_refresh import normalize_command  # noqa: E402
+_WS_RE = re.compile(r"\s+")
+
+
+def normalize_command(command: str) -> str:
+    """Mirror of src.step_refresh.normalize_command (kept dependency-free so
+    the analysis venv doesn't need the repo's requirements)."""
+    s = _WS_RE.sub(" ", str(command or "").strip())
+    if not s:
+        return s
+    parts = s.split(" ", 1)
+    head = parts[0].lower()
+    return head if len(parts) == 1 else f"{head} {parts[1]}"
 
 PRICE_IN, PRICE_OUT, PRICE_CACHED = 0.50e-6, 3.00e-6, 0.05e-6  # $/token
 
@@ -385,22 +396,174 @@ def smoke_check(base_dir: Path, treat_dir: Path) -> int:
 
 # ------------------------------------------------------------------ analyze
 
-def analyze(base_dir: Path, treat_dir: Path, out_dir: Path) -> int:
+def evaluate_gate(result: dict) -> dict:
+    """Pre-registered gate (decided before data): proceed to 50-task pilot iff
+    (1) treatment DER < baseline DER on BOTH matchers with paired 95% CI
+        excluding zero (CI entirely below 0),
+    (2) treatment cost/task did not increase by more than 5%,
+    (3) deltas actually arrived mid-task (else UNPOWERED, revisit task
+        selection, not the hypothesis)."""
+    be = result["der"]["paired_bootstrap_exact"] or {}
+    bm = result["der"]["paired_bootstrap_embedding"] or {}
+    der_ok = bool(be and bm
+                  and be["diff"] < 0 and bm["diff"] < 0
+                  and be["ci95"][1] < 0 and bm["ci95"][1] < 0)
+    cb = result["cost"]["baseline"]["cost_per_task"]
+    ct = result["cost"]["treatment"]["cost_per_task"]
+    cost_ok = ct <= cb * 1.05 if cb else False
+    ds = result["delta_stats_treatment"]
+    steps = ds.get("arrival_steps") or []
+    powered = bool(steps) and ds.get("tasks_with_deltas", 0) >= 6
+    if not powered:
+        verdict = "UNPOWERED"
+    elif der_ok and cost_ok:
+        verdict = "PROCEED"
+    else:
+        verdict = "NULL"
+    return {"verdict": verdict, "der_ok": der_ok, "cost_ok": cost_ok,
+            "powered": powered,
+            "cost_delta_pct": ((ct - cb) / cb * 100) if cb else None}
+
+
+def write_plots(result: dict, out_dir: Path) -> list:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    made = []
+    arms = [a for a in ("baseline", "treatment", "legacy") if a in result["der"]["per_arm"]]
+
+    # DER bars per matcher
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+    for ax, key, title in zip(axes, ("exact_hits", "emb_hits"),
+                              ("DER — exact command match", "DER — embedding >= 0.9")):
+        vals = []
+        for arm in arms:
+            pt = result["der"]["per_arm"][arm]
+            calls = sum(v["n_calls"] for v in pt.values())
+            hits = sum(v[key] for v in pt.values())
+            vals.append(hits / max(1, calls))
+        ax.bar(arms, vals, color=["#888", "#2b6cb0", "#b08b2b"][:len(arms)])
+        for i, v in enumerate(vals):
+            ax.text(i, v, f"{v:.3f}", ha="center", va="bottom", fontsize=9)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylabel("DER")
+    fig.tight_layout()
+    p = out_dir / "der.png"
+    fig.savefig(p, dpi=150)
+    plt.close(fig)
+    made.append(p)
+
+    # Staleness histograms
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    edges = [0, 30, 60, 120, 300, 600, 1200]
+    labels = ["<30s", "30-60s", "1-2m", "2-5m", "5-10m", "10-20m", ">20m"]
+    width = 0.8 / max(1, len(arms))
+    for i, arm in enumerate(arms):
+        st = result["staleness"].get(arm)
+        if not st:
+            continue
+        counts = st["histogram_counts"]
+        total = max(1, sum(counts))
+        xs = [j + i * width for j in range(len(counts))]
+        ax.bar(xs, [c / total for c in counts], width=width, label=arm)
+    ax.set_xticks([j + 0.4 for j in range(len(labels))])
+    ax.set_xticklabels(labels, fontsize=8)
+    ax.set_ylabel("fraction of (entry, thread) pairs")
+    ax.set_title("Staleness: admission → first availability to other threads", fontsize=10)
+    ax.legend()
+    fig.tight_layout()
+    p = out_dir / "staleness.png"
+    fig.savefig(p, dpi=150)
+    plt.close(fig)
+    made.append(p)
+
+    # Delta arrival steps
+    steps = result["delta_stats_treatment"].get("arrival_steps") or []
+    if steps:
+        fig, ax = plt.subplots(figsize=(6, 3.2))
+        ax.hist(steps, bins=range(1, max(steps) + 2), color="#2b6cb0", rwidth=0.9)
+        ax.set_xlabel("implementer step at delta arrival")
+        ax.set_ylabel("delta events")
+        ax.set_title("Treatment: when board deltas arrive", fontsize=10)
+        fig.tight_layout()
+        p = out_dir / "delta_arrival.png"
+        fig.savefig(p, dpi=150)
+        plt.close(fig)
+        made.append(p)
+    return made
+
+
+def staleness_legacy(run: dict) -> dict:
+    """Legacy arm: board re-renders every step, so availability = next
+    implementer LLM call of the other thread after admission."""
+    from datetime import datetime
+    calls_by_thread = defaultdict(list)
+    for e in run["events"]:
+        m = e.get("meta") or {}
+        if m.get("phase") != "implementer":
+            continue
+        try:
+            ts = datetime.fromisoformat(e["ts"]).timestamp()
+        except Exception:
+            continue
+        calls_by_thread[(task_of(e.get("task_id")), m.get("thread_id"))].append(ts)
+    for v in calls_by_thread.values():
+        v.sort()
+    lat, censored = [], 0
+    for task_key, entries in run["lessons"].items():
+        threads = {k[1] for k in calls_by_thread if k[0] == task_key}
+        for e in entries:
+            ets = float(e.get("ts", 0))
+            for v in threads:
+                if v is None or v == e.get("thread_id"):
+                    continue
+                later = [t for t in calls_by_thread.get((task_key, v), []) if t >= ets]
+                if later:
+                    lat.append(later[0] - ets)
+                else:
+                    censored += 1
+    lat.sort()
+
+    def pct(p):
+        return lat[min(len(lat) - 1, int(p * len(lat)))] if lat else None
+    return {
+        "arm": "legacy", "n_pairs": len(lat), "censored": censored,
+        "p50_s": pct(0.5), "p90_s": pct(0.9),
+        "mean_s": (sum(lat) / len(lat)) if lat else None,
+        "histogram_edges_s": [0, 30, 60, 120, 300, 600, 1200, 1e9],
+        "histogram_counts": [
+            sum(1 for x in lat if lo <= x < hi)
+            for lo, hi in zip([0, 30, 60, 120, 300, 600, 1200],
+                              [30, 60, 120, 300, 600, 1200, 1e9])
+        ],
+    }
+
+
+def analyze(base_dir: Path, treat_dir: Path, out_dir: Path,
+            legacy_dir: Path = None) -> int:
     base, treat = load_run(base_dir), load_run(treat_dir)
+    legacy = load_run(legacy_dir) if legacy_dir else None
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("Loading sentence-transformers (local) ...")
     from sentence_transformers import SentenceTransformer
     embedder = SentenceTransformer("all-MiniLM-L6-v2")
 
-    print("Computing DER ...")
+    print("Computing DER (baseline) ...")
     der_b = der_for_run(base, embedder)
+    print("Computing DER (treatment) ...")
     der_t = der_for_run(treat, embedder)
+    per_arm = {"baseline": der_b, "treatment": der_t}
+    if legacy:
+        print("Computing DER (legacy, supplementary) ...")
+        per_arm["legacy"] = der_for_run(legacy, embedder)
+
     boot_exact = paired_bootstrap(der_b, der_t, "exact_hits")
     boot_emb = paired_bootstrap(der_b, der_t, "emb_hits")
 
     result = {
-        "der": {"baseline": der_b, "treatment": der_t,
+        "der": {"per_arm": per_arm,
                 "paired_bootstrap_exact": boot_exact,
                 "paired_bootstrap_embedding": boot_emb},
         "staleness": {"baseline": staleness(base, "baseline"),
@@ -408,11 +571,21 @@ def analyze(base_dir: Path, treat_dir: Path, out_dir: Path) -> int:
         "delta_stats_treatment": delta_stats(treat),
         "cost": {"baseline": cost_stats(base), "treatment": cost_stats(treat)},
     }
+    if legacy:
+        result["staleness"]["legacy"] = staleness_legacy(legacy)
+        result["cost"]["legacy"] = cost_stats(legacy)
+        result["der"]["paired_bootstrap_exact_legacy_vs_treatment"] = (
+            paired_bootstrap(per_arm["legacy"], der_t, "exact_hits"))
+        result["der"]["paired_bootstrap_embedding_legacy_vs_treatment"] = (
+            paired_bootstrap(per_arm["legacy"], der_t, "emb_hits"))
+    result["gate"] = evaluate_gate(result)
+
+    plots = write_plots(result, out_dir)
     (out_dir / "analysis.json").write_text(json.dumps(result, indent=2, default=str))
-    print(json.dumps({k: v for k, v in result.items() if k != "der"}, indent=2, default=str)[:4000])
     print("\nDER paired bootstrap (exact):", boot_exact)
     print("DER paired bootstrap (embedding):", boot_emb)
-    print(f"\nWrote {out_dir/'analysis.json'}")
+    print("Gate:", json.dumps(result["gate"], indent=2))
+    print(f"Wrote {out_dir/'analysis.json'} and {len(plots)} plots")
     return 0
 
 
@@ -425,10 +598,11 @@ def main() -> int:
         p.add_argument("--treatment", required=True, type=Path)
         if name == "analyze":
             p.add_argument("--out", required=True, type=Path)
+            p.add_argument("--legacy", type=Path, default=None)
     args = ap.parse_args()
     if args.cmd == "smoke-check":
         return smoke_check(args.baseline, args.treatment)
-    return analyze(args.baseline, args.treatment, args.out)
+    return analyze(args.baseline, args.treatment, args.out, legacy_dir=args.legacy)
 
 
 if __name__ == "__main__":
