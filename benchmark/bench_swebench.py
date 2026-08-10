@@ -134,12 +134,14 @@ class SWEBenchEnvironment(Environment):
         instance: SWEBenchInstance,
         name_suffix: str = "",
         auto_grade_on_max_steps: bool = True,
+        executor_backend: str = "docker",
     ):
         self.instance_id: str = level["id"]
         self.instance = instance
         self.config = config
         self.name_suffix = str(name_suffix or "")
         self._auto_grade_on_max_steps = bool(auto_grade_on_max_steps)
+        self._executor_backend = str(executor_backend or "docker").lower()
 
         # State
         self._steps = 0
@@ -155,7 +157,12 @@ class SWEBenchEnvironment(Environment):
         self._logs_dir.mkdir(parents=True, exist_ok=True)
 
         # Create executor
-        self._executor = SWEBenchExecutor(
+        if self._executor_backend == "modal":
+            from benchmark.swebench.modal_executor import ModalSWEBenchExecutor
+            executor_cls = ModalSWEBenchExecutor
+        else:
+            executor_cls = SWEBenchExecutor
+        self._executor = executor_cls(
             instance=self.instance,
             logs_dir=self._logs_dir,
             timeout=config.docker_timeout,

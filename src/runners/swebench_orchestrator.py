@@ -53,6 +53,12 @@ class SWEBenchOrchestra(Benchmark):
         self._events_path = Path(config.result_folder) / "events.jsonl"
         set_events_path(self._events_path)
 
+        # step-refresh experiment sinks (no-ops unless written to)
+        from src.step_refresh import set_sink
+        set_sink("deltas", Path(config.result_folder) / "deltas.jsonl")
+        set_sink("tool_calls", Path(config.result_folder) / "tool_calls.jsonl")
+        set_sink("sandbox_lifecycle", Path(config.result_folder) / "sandbox_lifecycle.jsonl")
+
         # Number of parallel solvers per task (pass@N). N=1 falls back to
         # the single-solver path.
         self.n_solvers = int(getattr(config, "n_solvers", 2))
@@ -259,6 +265,7 @@ class SWEBenchOrchestra(Benchmark):
             swe_config,
             instance,
             name_suffix=name_suffix,
+            executor_backend=getattr(self.config, "executor_backend", "docker"),
             # Multi-agent flow: only the PlannerAgent's explicit submit grades;
             # an ImplementerAgent exhausting max_steps must not auto-run eval.
             auto_grade_on_max_steps=False,
@@ -330,6 +337,7 @@ class SWEBenchOrchestra(Benchmark):
                     wall_clock_deadline_perf=wall_clock_deadline_perf,
                     grading_reserve_seconds=getattr(self.config, "grading_reserve_seconds", 120),
                     note_verifier_mode=getattr(self.config, "note_verifier_mode", "deterministic"),
+                    refresh_mode=getattr(self.config, "refresh", "legacy_full"),
                 )
                 return await runner.run(None, env)
             except asyncio.CancelledError:

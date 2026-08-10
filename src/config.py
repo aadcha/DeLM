@@ -90,6 +90,13 @@ class SWEBenchOrchestraConfig:
     prompt_cache_enabled: bool = False
     prompt_cache_min_prefix_chars: int = 16000
 
+    # Step-refresh experiment (implementer prompt assembly only):
+    # "legacy_full" (repo default) | "dispatch_only" (baseline arm) |
+    # "every_step" (treatment arm).
+    refresh: str = "legacy_full"
+    # Tool-execution backend: "docker" (local CLI, default) | "modal" (Sandboxes).
+    executor_backend: str = "docker"
+
     # Output
     result_folder: Path = field(default_factory=lambda: Path("workspace/logs"))
     trajectory_dir: Optional[Path] = None
@@ -127,6 +134,16 @@ class SWEBenchOrchestraConfig:
                 f"note_verifier_mode={self.note_verifier_mode!r} is not "
                 "'deterministic' or 'llm'; the runner falls back to deterministic."
             )
+        if self.refresh not in ("legacy_full", "dispatch_only", "every_step"):
+            self._warn(
+                f"refresh={self.refresh!r} unknown; falling back to legacy_full."
+            )
+            self.refresh = "legacy_full"
+        if self.executor_backend not in ("docker", "modal"):
+            self._warn(
+                f"executor_backend={self.executor_backend!r} unknown; falling back to docker."
+            )
+            self.executor_backend = "docker"
 
     @staticmethod
     def _warn(msg: str) -> None:
@@ -239,6 +256,8 @@ class SWEBenchOrchestraConfig:
             ),
             prompt_cache_enabled=bool(raw.get("prompt_cache_enabled", False)),
             prompt_cache_min_prefix_chars=int(raw.get("prompt_cache_min_prefix_chars", 16000)),
+            refresh=str(raw.get("refresh", "legacy_full")).lower(),
+            executor_backend=str(raw.get("executor_backend", "docker")).lower(),
             result_folder=result_folder,
             trajectory_dir=trajectory_dir,
             csv_summary_path=csv_summary_path,

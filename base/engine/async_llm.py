@@ -532,6 +532,21 @@ class AsyncLLM:
             cache_read_tokens = _usage_value("cached_tokens")
         if cache_write_tokens == 0:
             cache_write_tokens = _usage_value("cache_write_tokens")
+        if cache_read_tokens == 0:
+            # OpenRouter/OpenAI nest implicit-cache hits (e.g. Gemini) under
+            # usage.prompt_tokens_details.cached_tokens.
+            details = getattr(response.usage, "prompt_tokens_details", None)
+            if details is None:
+                extra = getattr(response.usage, "model_extra", None) or {}
+                details = extra.get("prompt_tokens_details")
+            if details is not None:
+                v = getattr(details, "cached_tokens", None)
+                if v is None and isinstance(details, dict):
+                    v = details.get("cached_tokens")
+                try:
+                    cache_read_tokens = int(v or 0)
+                except (TypeError, ValueError):
+                    pass
 
         # Track token usage and calculate cost
         usage_record = self.usage_tracker.add_usage(
@@ -555,9 +570,17 @@ class AsyncLLM:
             "cost_source": usage_record.get("cost_source"),
             "latency_ms": round(latency_ms, 2),
         }
-        if cache_read_tokens or cache_write_tokens:
-            event["cache_read_tokens"] = cache_read_tokens
-            event["cache_write_tokens"] = cache_write_tokens
+        event["cache_read_tokens"] = cache_read_tokens
+        event["cache_write_tokens"] = cache_write_tokens
+        try:
+            # step-refresh experiment: merge per-call metadata (step, board length
+            # seen, refresh mode, prefix hash) set by the calling agent.
+            from src.step_refresh import current_call_meta as _ccm
+            _meta = _ccm.get()
+            if _meta:
+                event["meta"] = _meta
+        except Exception:
+            pass
         _emit_event_sync(event)
 
         # accumulate per-task active LLM latency.

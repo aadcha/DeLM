@@ -368,6 +368,33 @@ class SWEBenchImplementerRunner(Runner):
                         ))
                         break
 
+                    if action.get("action") == "aci_command":
+                        try:
+                            from src.step_refresh import log_tool_call
+                            _iid = getattr(getattr(env, "instance", None), "instance_id", None)
+                            _obs_out = (
+                                obs_next.get("output", "") if isinstance(obs_next, dict)
+                                else str(obs_next)
+                            )
+                            _exit = (
+                                step_info.get("exit_code")
+                                if isinstance(step_info, dict) else None
+                            )
+                            log_tool_call(
+                                task_id=_iid or "?",
+                                thread_id=thread_id,
+                                delegation_id=delegation_id,
+                                step=current_step,
+                                command=(action.get("params", {}) or {}).get("command", ""),
+                                exit_code=_exit,
+                                observation=_obs_out,
+                                refresh_mode=getattr(agent, "refresh_mode", "legacy_full"),
+                            )
+                        except Exception as _log_err:
+                            logger.warning(
+                                f"[SWEBenchImplementerRunner] tool-call log failed: {_log_err}"
+                            )
+
                 if (
                     done
                     and patch_summary_finish_handoff_enabled
