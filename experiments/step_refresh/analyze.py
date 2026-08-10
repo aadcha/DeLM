@@ -325,23 +325,33 @@ def smoke_check(base_dir: Path, treat_dir: Path) -> int:
     check("treatment events tagged every_step", modes_t == {"every_step"}, str(modes_t))
 
     print("== Deltas appear in treatment prompts ==")
-    delta_prompts = 0
-    for traj in sorted(Path(treat_dir).glob("trajectories/*.json")):
-        try:
-            data = json.loads(traj.read_text())
-        except Exception:
-            continue
-        for att in data.get("attempts", []) or []:
-            for st in att.get("trace", []) or []:
-                ri = st.get("raw_input") or ""
-                if "==== BOARD UPDATE" in ri:
-                    delta_prompts += 1
-    # trajectories may nest differently; fall back to deltas.jsonl evidence
+
+    def count_delta_prompts(run_dir: Path) -> int:
+        n = 0
+        for traj in sorted(Path(run_dir).glob("trajectories/*.json")):
+            if traj.name.endswith("_divergence.json"):
+                continue
+            try:
+                data = json.loads(traj.read_text())
+            except Exception:
+                continue
+            for att in data.get("attempts", []) or []:
+                impl = att.get("implementer_agent") or {}
+                for st in impl.get("trace", []) or []:
+                    if "==== BOARD UPDATE" in (st.get("raw_input") or ""):
+                        n += 1
+        return n
+
+    delta_prompts_t = count_delta_prompts(treat_dir)
+    delta_prompts_b = count_delta_prompts(base_dir)
+    check("treatment prompts contain BOARD UPDATE sections", delta_prompts_t > 0,
+          f"{delta_prompts_t} prompts")
+    check("baseline prompts contain NO BOARD UPDATE", delta_prompts_b == 0,
+          f"{delta_prompts_b} prompts")
     check("treatment deltas.jsonl non-empty", len(treat["deltas"]) > 0,
           f"{len(treat['deltas'])} delta events")
     check("baseline has NO delta events", len(base["deltas"]) == 0,
           f"{len(base['deltas'])} delta events")
-    print(f"  (prompts containing BOARD UPDATE found in trajectory files: {delta_prompts})")
 
     print("== Prefix stability per delegation ==")
     for arm, run in (("baseline", base), ("treatment", treat)):
