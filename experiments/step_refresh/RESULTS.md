@@ -88,10 +88,55 @@ with fresh peer state actually visible, deliberate verification re-runs are
 counted by DER exactly like ignorant rediscovery. So the pre-registered metric
 likely conflates the behavior the treatment was designed to create
 (cite-and-verify) with the behavior it was designed to remove (re-derive).
-Per the registered rule this run does not proceed on the DER hypothesis; the
-follow-up metric should classify matched calls by whether the agent cited the
-peer entry (verification) or showed no awareness of it (true re-derivation) —
-easily computable from the existing logs at pilot scale.
+Per the registered rule this run does not proceed on the DER hypothesis. The
+decomposition below tests this conflation directly on the existing logs.
+
+## Post-hoc: citation-aware DER decomposition (exploratory, NOT pre-registered)
+
+Every DER hit is anchored to a peer board entry. The trajectories store the
+full prompt (`raw_input`) for every step, and board entries render verbatim
+into prompts in all three arms — so each hit can be classified by **ground
+truth**, not modeling: was the matching peer entry visible in the agent's
+prompt when it issued the duplicated call?
+
+- **blind rediscovery** — no matching peer entry visible: the agent could not
+  have known a peer already did this. The waste the hypothesis targeted.
+- **informed re-run** — the entry was visible: the agent re-ran something it
+  could see a peer had done (the shared-lessons guidance instructs exactly
+  this before adopting peer findings).
+
+![citation](results/citation_der.png)
+
+| | baseline | treatment | legacy (adj.\*) |
+|---|---|---|---|
+| blind rediscovery — exact | **15.7%** | **3.2%** | 4.6% |
+| blind rediscovery — embedding | **33.4%** | **7.1%** | 7.8% |
+| informed re-run — exact | 1.9% | 18.3% | 16.6% |
+| informed re-run — embedding | 3.3% | 36.2% | 35.7% |
+| informed hits explicitly citing board (regex) | 10/26 | **129/202 (64%)** | 42/185 (23%) |
+
+Paired bootstrap, treatment − baseline (10k, seed 42, same 12 tasks):
+blind-exact **−12.5 pts, CI95 [−14.8, −10.5]**; blind-embedding **−26.2 pts,
+CI95 [−29.4, −22.7]**. Both decisively exclude zero — in the *hypothesized*
+direction. Informed re-runs rise by almost exactly the same amount
+(+16.4 / +32.9 pts, CI excludes zero), which is why total DER was flat.
+
+**Reading:** the pre-registered null was a metric artifact. Blind rediscovery
+— the thing "duplicate exploration" was meant to capture — dropped ~5× under
+per-step deltas; it was replaced nearly one-for-one by visible-peer re-runs,
+64% of which explicitly reference the board in their reasoning (e.g. a thread
+re-running a repro while noting "other threads encountered an
+`AttributeError` regarding `serializer_factory`"). Legacy achieves similar
+blind reduction but its re-runs cite the board far less (23%) — consistent
+with deltas *flagging what is new* rather than merely displaying state.
+
+**Caveats:** post-hoc on the same 12 tasks that generated the confound
+hypothesis; "cited" is a regex heuristic; \*legacy rates exclude 142 calls
+(6 episodes: sympy-23262 all threads, sympy-24066 t1/t2) whose trajectory
+traces were empty on disk — raw legacy rates (6.1% / 9.7% blind) count those
+as blind. Treatment's 12 missing prompts bias *against* the finding.
+Blind-DER (with this exact operationalization, `citation_der.py`) should be
+the pre-registered primary or co-primary metric of the 50-task pilot.
 
 ## Per-task record (threads passed of 4, in-loop grades)
 

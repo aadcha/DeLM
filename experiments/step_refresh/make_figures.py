@@ -151,10 +151,57 @@ def fig_delta_arrival():
     plt.close(fig)
 
 
+def fig_citation():
+    """Stacked decomposition of DER: blind rediscovery vs informed re-runs.
+    Bar total = the original pre-registered DER; the orange (blind) segment is
+    the waste the hypothesis targeted. Legacy uses coverage-adjusted rates."""
+    ca = json.load(open(OUT / "citation_analysis.json"))
+    adj = ca["legacy_coverage_adjusted"]
+
+    def rates(kind):
+        out = []
+        for a in ARMS:
+            if a == "legacy":
+                out.append((adj[f"{kind}_blind_rate"], adj[f"{kind}_informed_rate"]))
+            else:
+                s = ca["arms"][a]["summary"]
+                out.append((s[f"{kind}_blind_rate"], s[f"{kind}_informed_rate"]))
+        return out
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6))
+    for ax, kind, title in zip(axes, ("exact", "emb"),
+                               ("exact command match", "observation embedding ≥ 0.9")):
+        vals = rates(kind)
+        xs = range(len(ARMS))
+        blind = [v[0] for v in vals]
+        informed = [v[1] for v in vals]
+        ax.bar(xs, blind, width=0.62, color="#eb6834", zorder=3,
+               edgecolor="white", linewidth=1.5, label="blind rediscovery")
+        ax.bar(xs, informed, bottom=blind, width=0.62, color="#c9c7bc", zorder=3,
+               edgecolor="white", linewidth=1.5, label="informed re-run (peer entry visible)")
+        for i, (b, inf) in enumerate(zip(blind, informed)):
+            ax.text(i, b / 2, f"{b:.3f}", ha="center", va="center",
+                    fontsize=8.5, color="white", fontweight="bold")
+            ax.text(i, b + inf, f" {b + inf:.3f}", ha="center", va="bottom",
+                    fontsize=8.5, color=INK2)
+        ax.set_xticks(list(xs))
+        ax.set_xticklabels(["baseline", "treatment", "legacy*"], fontsize=8.5)
+        ax.set_title(f"DER decomposed — {title}", fontsize=9.5, color=INK, pad=6)
+        ax.set_ylim(0, 0.52)
+        _style(ax)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
+    fig.suptitle("Flat total DER hides a ~5× drop in blind rediscovery (orange); "
+                 "informed re-runs replace it", fontsize=11, color=INK, y=0.99)
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.savefig(OUT / "citation_der.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_compute()
     fig_accuracy()
     fig_der()
     fig_staleness()
     fig_delta_arrival()
-    print("wrote 5 figures to", OUT)
+    fig_citation()
+    print("wrote 6 figures to", OUT)

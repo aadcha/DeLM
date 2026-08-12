@@ -1,0 +1,707 @@
+{
+  "arms": {
+    "baseline": {
+      "summary": {
+        "n_calls": 1390,
+        "exact_informed": 26,
+        "exact_blind": 218,
+        "exact_cited": 10,
+        "emb_informed": 46,
+        "emb_blind": 464,
+        "emb_cited": 7,
+        "exact_informed_rate": 0.01870503597122302,
+        "exact_blind_rate": 0.15683453237410072,
+        "emb_informed_rate": 0.033093525179856115,
+        "emb_blind_rate": 0.3338129496402878
+      },
+      "per_task": {
+        "django__django-11179": {
+          "n_calls": 39,
+          "exact_informed": 0,
+          "exact_blind": 15,
+          "exact_cited": 0,
+          "emb_informed": 1,
+          "emb_blind": 18,
+          "emb_cited": 0
+        },
+        "django__django-13449": {
+          "n_calls": 197,
+          "exact_informed": 2,
+          "exact_blind": 29,
+          "exact_cited": 1,
+          "emb_informed": 12,
+          "emb_blind": 62,
+          "emb_cited": 1
+        },
+        "django__django-11815": {
+          "n_calls": 62,
+          "exact_informed": 5,
+          "exact_blind": 10,
+          "exact_cited": 0,
+          "emb_informed": 1,
+          "emb_blind": 20,
+          "emb_cited": 0
+        },
+        "django__django-13568": {
+          "n_calls": 79,
+          "exact_informed": 2,
+          "exact_blind": 14,
+          "exact_cited": 0,
+          "emb_informed": 2,
+          "emb_blind": 33,
+          "emb_cited": 0
+        },
+        "django__django-16502": {
+          "n_calls": 76,
+          "exact_informed": 1,
+          "exact_blind": 5,
+          "exact_cited": 0,
+          "emb_informed": 1,
+          "emb_blind": 23,
+          "emb_cited": 0
+        },
+        "sphinx-doc__sphinx-9602": {
+          "n_calls": 178,
+          "exact_informed": 0,
+          "exact_blind": 29,
+          "exact_cited": 0,
+          "emb_informed": 6,
+          "emb_blind": 74,
+          "emb_cited": 1
+        },
+        "sphinx-doc__sphinx-7757": {
+          "n_calls": 84,
+          "exact_informed": 0,
+          "exact_blind": 17,
+          "exact_cited": 0,
+          "emb_informed": 0,
+          "emb_blind": 25,
+          "emb_cited": 0
+        },
+        "sympy__sympy-14248": {
+          "n_calls": 191,
+          "exact_informed": 2,
+          "exact_blind": 34,
+          "exact_cited": 0,
+          "emb_informed": 6,
+          "emb_blind": 71,
+          "emb_cited": 1
+        },
+        "sympy__sympy-17655": {
+          "n_calls": 114,
+          "exact_informed": 1,
+          "exact_blind": 16,
+          "exact_cited": 1,
+          "emb_informed": 2,
+          "emb_blind": 34,
+          "emb_cited": 2
+        },
+        "sympy__sympy-21379": {
+          "n_calls": 94,
+          "exact_informed": 0,
+          "exact_blind": 9,
+          "exact_cited": 0,
+          "emb_informed": 1,
+          "emb_blind": 18,
+          "emb_cited": 0
+        },
+        "sympy__sympy-23262": {
+          "n_calls": 224,
+          "exact_informed": 6,
+          "exact_blind": 34,
+          "exact_cited": 5,
+          "emb_informed": 10,
+          "emb_blind": 76,
+          "emb_cited": 2
+        },
+        "sympy__sympy-24066": {
+          "n_calls": 52,
+          "exact_informed": 7,
+          "exact_blind": 6,
+          "exact_cited": 3,
+          "emb_informed": 4,
+          "emb_blind": 10,
+          "emb_cited": 0
+        }
+      },
+      "examples": [
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 1,
+          "kind": "exact",
+          "command": "python3 -c \"",
+          "cite_snippet": "DISCUSSION\nThe issue is that for `DecimalField` on SQLite, the `SQLiteNumericMixin` wraps the window function's inner expression (like `LAG(column)`) in a `CAST(... AS NUMERIC)`. When `Window.as_sql` compiles this, it results in `CAST(LAG(col) AS NUMERIC) OVER (...)`, which is invalid SQLite syntax."
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 1,
+          "kind": "emb",
+          "command": "python3 -c \"",
+          "cite_snippet": "DISCUSSION\nThe issue is that for `DecimalField` on SQLite, the `SQLiteNumericMixin` wraps the window function's inner expression (like `LAG(column)`) in a `CAST(... AS NUMERIC)`. When `Window.as_sql` compiles this, it results in `CAST(LAG(col) AS NUMERIC) OVER (...)`, which is invalid SQLite syntax."
+        },
+        {
+          "task": "sphinx-doc__sphinx-9602",
+          "thread": 1,
+          "step": 3,
+          "kind": "emb",
+          "command": "edit 107:127\ndef restify(cls: Optional[Type]) -> str:\n    \"\"\"Convert python class to a reST reference.\"\"\"\n    from sphin",
+          "cite_snippet": "DISCUSSION\nThe file `sphinx/util/typing.py` appears to have corrupted lines from previous attempts (lines 112-123). I need to clean up the `restify()` function to correctly handle `None`, `True`, and `False` as `:obj:` references. Furthermore, while the current `_restify_py37` has a `restify_literal"
+        },
+        {
+          "task": "sympy__sympy-14248",
+          "thread": 2,
+          "step": 17,
+          "kind": "emb",
+          "command": "open sympy/printing/str.py 45",
+          "cite_snippet": "DISCUSSION\nI will now return to `sympy/printing/str.py` to examine the existing `_print_Add` implementation. My goal is to use it as a template for `_print_MatAdd`. I've already confirmed that `MatAdd` has `as_ordered_terms()`, so the adaptation should be straightforward. I also need to ensure `_pri"
+        },
+        {
+          "task": "sympy__sympy-17655",
+          "thread": 0,
+          "step": 6,
+          "kind": "exact",
+          "command": "python reproduce_issue.py",
+          "cite_snippet": "DISCUSSION\nI have applied a fix to `sympy/geometry/point.py` in the `__add__` method. The issue was that when adding a `Point` and a scaled `Point` (where the scaling factor is on the left, e.g., `2.0 * Point`), SymPy produces a `Mul` object. The `Point.__add__` method previously attempted to pass t"
+        },
+        {
+          "task": "sympy__sympy-17655",
+          "thread": 0,
+          "step": 6,
+          "kind": "emb",
+          "command": "python reproduce_issue.py",
+          "cite_snippet": "DISCUSSION\nI have applied a fix to `sympy/geometry/point.py` in the `__add__` method. The issue was that when adding a `Point` and a scaled `Point` (where the scaling factor is on the left, e.g., `2.0 * Point`), SymPy produces a `Mul` object. The `Point.__add__` method previously attempted to pass t"
+        },
+        {
+          "task": "sympy__sympy-17655",
+          "thread": 3,
+          "step": 7,
+          "kind": "emb",
+          "command": "edit 216:222\n        try:\n            if not isinstance(other, Point):\n                s_other = sympify(other)\n        ",
+          "cite_snippet": "DISCUSSION\nThe investigation confirmed that adding a `Point` to a `Mul` object (e.g., `2.0 * Point`) fails because `Point.__add__` only knows how to handle objects that can be directly converted to a `Point` via the constructor (like sequences). When scalar multiplication happens on the left (`scala"
+        },
+        {
+          "task": "sympy__sympy-23262",
+          "thread": 3,
+          "step": 2,
+          "kind": "exact",
+          "command": "python repro.py",
+          "cite_snippet": "DISCUSSION\nI will run the reproduction script to confirm the failure. The shared lessons suggest that `lambdify` handles the return statement separately from the printer in some cases, specifically in `sympy/utilities/lambdify.py` using `_recursive_to_string`. I also need to check the state of `symp"
+        },
+        {
+          "task": "sympy__sympy-23262",
+          "thread": 3,
+          "step": 5,
+          "kind": "exact",
+          "command": "python repro.py",
+          "cite_snippet": "DISCUSSION\nThe `_print_Tuple` method has been successfully added to `AbstractPythonCodePrinter` in `sympy/printing/pycode.py`. This ensures that when the printer encounters a SymPy `Tuple`, it correctly includes a trailing comma for single-element cases.\n\nHowever, as noted by peer thread T2, `lambdi"
+        },
+        {
+          "task": "sympy__sympy-23262",
+          "thread": 0,
+          "step": 5,
+          "kind": "exact",
+          "command": "python3 repro.py",
+          "cite_snippet": "DISCUSSION\nI have created the reproduction script `repro.py` to verify the reported issue where `lambdify` fails to include a trailing comma for single-element tuples in the generated code. I will now run this script to establish the baseline failure. Based on peer lessons and preliminary analysis, "
+        },
+        {
+          "task": "sympy__sympy-23262",
+          "thread": 0,
+          "step": 5,
+          "kind": "emb",
+          "command": "python3 repro.py",
+          "cite_snippet": "DISCUSSION\nI have created the reproduction script `repro.py` to verify the reported issue where `lambdify` fails to include a trailing comma for single-element tuples in the generated code. I will now run this script to establish the baseline failure. Based on peer lessons and preliminary analysis, "
+        },
+        {
+          "task": "sympy__sympy-23262",
+          "thread": 0,
+          "step": 9,
+          "kind": "exact",
+          "command": "python3 repro.py",
+          "cite_snippet": "DISCUSSION\nI have successfully restored `StrPrinter` to `sympy/printing/pycode.py` and implemented `_print_Tuple` in `AbstractPythonCodePrinter` to handle single-element tuples with a trailing comma.\n\nNow I need to run the reproduction script to see if this change alone fixes the `lambdify` issue. I"
+        }
+      ]
+    },
+    "treatment": {
+      "summary": {
+        "n_calls": 1106,
+        "exact_informed": 202,
+        "exact_blind": 35,
+        "exact_cited": 129,
+        "emb_informed": 400,
+        "emb_blind": 79,
+        "emb_cited": 229,
+        "exact_informed_rate": 0.18264014466546113,
+        "exact_blind_rate": 0.03164556962025317,
+        "emb_informed_rate": 0.3616636528028933,
+        "emb_blind_rate": 0.07142857142857142
+      },
+      "per_task": {
+        "django__django-11815": {
+          "n_calls": 58,
+          "exact_informed": 12,
+          "exact_blind": 2,
+          "exact_cited": 3,
+          "emb_informed": 14,
+          "emb_blind": 5,
+          "emb_cited": 2
+        },
+        "django__django-11179": {
+          "n_calls": 40,
+          "exact_informed": 2,
+          "exact_blind": 2,
+          "exact_cited": 1,
+          "emb_informed": 7,
+          "emb_blind": 3,
+          "emb_cited": 1
+        },
+        "django__django-13449": {
+          "n_calls": 121,
+          "exact_informed": 18,
+          "exact_blind": 3,
+          "exact_cited": 8,
+          "emb_informed": 44,
+          "emb_blind": 10,
+          "emb_cited": 28
+        },
+        "django__django-13568": {
+          "n_calls": 69,
+          "exact_informed": 3,
+          "exact_blind": 0,
+          "exact_cited": 0,
+          "emb_informed": 17,
+          "emb_blind": 8,
+          "emb_cited": 5
+        },
+        "django__django-16502": {
+          "n_calls": 40,
+          "exact_informed": 4,
+          "exact_blind": 1,
+          "exact_cited": 3,
+          "emb_informed": 5,
+          "emb_blind": 5,
+          "emb_cited": 4
+        },
+        "sphinx-doc__sphinx-7757": {
+          "n_calls": 59,
+          "exact_informed": 4,
+          "exact_blind": 3,
+          "exact_cited": 2,
+          "emb_informed": 4,
+          "emb_blind": 4,
+          "emb_cited": 2
+        },
+        "sphinx-doc__sphinx-9602": {
+          "n_calls": 165,
+          "exact_informed": 20,
+          "exact_blind": 5,
+          "exact_cited": 16,
+          "emb_informed": 70,
+          "emb_blind": 15,
+          "emb_cited": 37
+        },
+        "sympy__sympy-14248": {
+          "n_calls": 189,
+          "exact_informed": 51,
+          "exact_blind": 7,
+          "exact_cited": 24,
+          "emb_informed": 104,
+          "emb_blind": 8,
+          "emb_cited": 38
+        },
+        "sympy__sympy-17655": {
+          "n_calls": 174,
+          "exact_informed": 65,
+          "exact_blind": 4,
+          "exact_cited": 53,
+          "emb_informed": 95,
+          "emb_blind": 8,
+          "emb_cited": 83
+        },
+        "sympy__sympy-21379": {
+          "n_calls": 62,
+          "exact_informed": 9,
+          "exact_blind": 1,
+          "exact_cited": 9,
+          "emb_informed": 14,
+          "emb_blind": 1,
+          "emb_cited": 13
+        },
+        "sympy__sympy-23262": {
+          "n_calls": 74,
+          "exact_informed": 4,
+          "exact_blind": 6,
+          "exact_cited": 3,
+          "emb_informed": 16,
+          "emb_blind": 9,
+          "emb_cited": 9
+        },
+        "sympy__sympy-24066": {
+          "n_calls": 55,
+          "exact_informed": 10,
+          "exact_blind": 1,
+          "exact_cited": 7,
+          "emb_informed": 10,
+          "emb_blind": 3,
+          "emb_cited": 7
+        }
+      },
+      "examples": [
+        {
+          "task": "django__django-11815",
+          "thread": 1,
+          "step": 6,
+          "kind": "exact",
+          "command": "python reproduce_issue.py",
+          "cite_snippet": "DISCUSSION\nThe reproduction script has been successfully created. I will now run it to confirm the current behavior. Note that other threads encountered an `AttributeError` regarding `serializer_factory`. According to my script, I am importing `serializer_factory` directly from `django.db.migrations"
+        },
+        {
+          "task": "django__django-11815",
+          "thread": 3,
+          "step": 6,
+          "kind": "exact",
+          "command": "python reproduce_issue.py",
+          "cite_snippet": "DISCUSSION\nI have corrected the reproduction script to appropriately use `serializer_factory` and avoid scoping issues. Now I will run it to confirm the current behavior. Based on the shared lessons from peer threads, it is likely that enums are currently serialized using their values (e.g., `Status"
+        },
+        {
+          "task": "django__django-11815",
+          "thread": 1,
+          "step": 10,
+          "kind": "emb",
+          "command": "search_file \"class EnumSerializer\" django/db/migrations/serializer.py",
+          "cite_snippet": "DISCUSSION\nMy previous `search_file` command failed because the search pattern was incorrectly quoted. I have already confirmed the issue using a reproduction script: `Enum` members are serialized using their values instead of their names. I will now search for `class EnumSerializer` in `django/db/m"
+        },
+        {
+          "task": "django__django-11815",
+          "thread": 0,
+          "step": 14,
+          "kind": "exact",
+          "command": "str_replace django/db/migrations/serializer.py\n<<<<<<< SEARCH\n    def serialize(self):\n        enum_class = self.value._",
+          "cite_snippet": "DISCUSSION\nI have identified the `EnumSerializer` class in `django/db/migrations/serializer.py` (lines 119-125). As confirmed by `repro.py`, the current implementation uses `self.value.value` to serialize the Enum member, which results in a value-based constructor call like `Status('Value')`. This i"
+        },
+        {
+          "task": "django__django-11815",
+          "thread": 0,
+          "step": 14,
+          "kind": "emb",
+          "command": "str_replace django/db/migrations/serializer.py\n<<<<<<< SEARCH\n    def serialize(self):\n        enum_class = self.value._",
+          "cite_snippet": "DISCUSSION\nI have identified the `EnumSerializer` class in `django/db/migrations/serializer.py` (lines 119-125). As confirmed by `repro.py`, the current implementation uses `self.value.value` to serialize the Enum member, which results in a value-based constructor call like `Status('Value')`. This i"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 1,
+          "step": 9,
+          "kind": "exact",
+          "command": "open django/db/models/deletion.py 270",
+          "cite_snippet": "DISCUSSION\nI attempted to use existing test models for my reproduction script, but encountered dependency issues with `tests.delete.models.R`. However, several peer threads (t0, t2, t3) have successfully confirmed the issue: model instances without dependencies do not have their primary keys cleared"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 1,
+          "step": 9,
+          "kind": "emb",
+          "command": "open django/db/models/deletion.py 270",
+          "cite_snippet": "DISCUSSION\nI attempted to use existing test models for my reproduction script, but encountered dependency issues with `tests.delete.models.R`. However, several peer threads (t0, t2, t3) have successfully confirmed the issue: model instances without dependencies do not have their primary keys cleared"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 0,
+          "step": 8,
+          "kind": "emb",
+          "command": "search_dir \"def as_sqlite\" django/db/models/expressions.py",
+          "cite_snippet": "DISCUSSION\nHaving examined `Window.as_sql` in `django/db/models/expressions.py`, I see that it compiles the `source_expression` (e.g., `Lag`) independently using `compiler.compile(self.source_expression)` on line 1305. On SQLite, if the expression involves a `DecimalField`, the compiler wraps it in "
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 8,
+          "kind": "emb",
+          "command": "search_dir \"def as_sqlite\" django/db//backends/sqlite3/",
+          "cite_snippet": "DISCUSSION\nThe reproduction attempts and peer findings confirm that when using `Lag` with a `DecimalField` in a `Window` function on SQLite, Django generates `CAST(LAG(...) AS NUMERIC) OVER (...)`, which is invalid. The `CAST` should wrap the entire window expression, or not be present there.\n\nIn `W"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 0,
+          "step": 10,
+          "kind": "emb",
+          "command": "python repro.py",
+          "cite_snippet": "DISCUSSION\nI have created the reproduction script `repro.py`. Now I will run it to confirm the `OperationalError: near \"OVER\": syntax error` on SQLite. This will provide the concrete evidence of the bug and the malformed SQL as described in the issue and by peer threads.\n\nThe expected failure occurs"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 12,
+          "kind": "emb",
+          "command": "open django/db/models/expressions.py 1300",
+          "cite_snippet": "DISCUSSION\nThe issue is that `Window.as_sql` in `django/db/models/expressions.py` compiles the `source_expression` (e.g., `Lag`) independently. For `DecimalField` on SQLite, the compiler wraps this expression in a `CAST(... AS NUMERIC)` during the `compiler.compile(self.source_expression)` call at l"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 14,
+          "kind": "emb",
+          "command": "open django/db/models/expressions.py 1301",
+          "cite_snippet": "DISCUSSION\nThe problem is now well-understood: on SQLite, `DecimalField` triggers a `CAST(... AS NUMERIC)` during the compilation of the `source_expression` within `Window.as_sql`. This results in invalid SQL because the `OVER` clause is appended *after* the `CAST`, leading to `CAST(...) AS NUMERIC "
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "n_calls": 1254,
+        "exact_informed": 185,
+        "exact_blind": 77,
+        "exact_cited": 42,
+        "emb_informed": 397,
+        "emb_blind": 122,
+        "emb_cited": 73,
+        "exact_informed_rate": 0.14752791068580542,
+        "exact_blind_rate": 0.06140350877192982,
+        "emb_informed_rate": 0.31658692185007975,
+        "emb_blind_rate": 0.09728867623604466
+      },
+      "per_task": {
+        "django__django-13449": {
+          "n_calls": 157,
+          "exact_informed": 31,
+          "exact_blind": 8,
+          "exact_cited": 2,
+          "emb_informed": 69,
+          "emb_blind": 17,
+          "emb_cited": 3
+        },
+        "django__django-11815": {
+          "n_calls": 42,
+          "exact_informed": 5,
+          "exact_blind": 0,
+          "exact_cited": 0,
+          "emb_informed": 8,
+          "emb_blind": 3,
+          "emb_cited": 1
+        },
+        "django__django-11179": {
+          "n_calls": 35,
+          "exact_informed": 5,
+          "exact_blind": 1,
+          "exact_cited": 1,
+          "emb_informed": 14,
+          "emb_blind": 5,
+          "emb_cited": 3
+        },
+        "django__django-13568": {
+          "n_calls": 111,
+          "exact_informed": 12,
+          "exact_blind": 1,
+          "exact_cited": 3,
+          "emb_informed": 38,
+          "emb_blind": 5,
+          "emb_cited": 4
+        },
+        "django__django-16502": {
+          "n_calls": 70,
+          "exact_informed": 10,
+          "exact_blind": 3,
+          "exact_cited": 3,
+          "emb_informed": 14,
+          "emb_blind": 3,
+          "emb_cited": 4
+        },
+        "sphinx-doc__sphinx-7757": {
+          "n_calls": 100,
+          "exact_informed": 14,
+          "exact_blind": 3,
+          "exact_cited": 4,
+          "emb_informed": 23,
+          "emb_blind": 9,
+          "emb_cited": 4
+        },
+        "sphinx-doc__sphinx-9602": {
+          "n_calls": 124,
+          "exact_informed": 6,
+          "exact_blind": 1,
+          "exact_cited": 5,
+          "emb_informed": 52,
+          "emb_blind": 5,
+          "emb_cited": 13
+        },
+        "sympy__sympy-14248": {
+          "n_calls": 259,
+          "exact_informed": 61,
+          "exact_blind": 19,
+          "exact_cited": 9,
+          "emb_informed": 121,
+          "emb_blind": 20,
+          "emb_cited": 12
+        },
+        "sympy__sympy-17655": {
+          "n_calls": 142,
+          "exact_informed": 28,
+          "exact_blind": 14,
+          "exact_cited": 10,
+          "emb_informed": 48,
+          "emb_blind": 16,
+          "emb_cited": 28
+        },
+        "sympy__sympy-21379": {
+          "n_calls": 48,
+          "exact_informed": 12,
+          "exact_blind": 1,
+          "exact_cited": 5,
+          "emb_informed": 9,
+          "emb_blind": 4,
+          "emb_cited": 1
+        },
+        "sympy__sympy-23262": {
+          "n_calls": 115,
+          "exact_informed": 0,
+          "exact_blind": 20,
+          "exact_cited": 0,
+          "emb_informed": 0,
+          "emb_blind": 27,
+          "emb_cited": 0
+        },
+        "sympy__sympy-24066": {
+          "n_calls": 51,
+          "exact_informed": 1,
+          "exact_blind": 6,
+          "exact_cited": 0,
+          "emb_informed": 1,
+          "emb_blind": 8,
+          "emb_cited": 0
+        }
+      },
+      "examples": [
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 12,
+          "kind": "exact",
+          "command": "goto 1256",
+          "cite_snippet": "DISCUSSION\nI have identified the `Window` class at line 1256 of `django/db/models/expressions.py`. Based on the feedback from other threads and my own analysis, the problem is that `Lag` (and potentially other window functions) inherits from `Func`, which uses `SQLiteNumericMixin`. When `Lag` is use"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 12,
+          "kind": "emb",
+          "command": "goto 1256",
+          "cite_snippet": "DISCUSSION\nI have identified the `Window` class at line 1256 of `django/db/models/expressions.py`. Based on the feedback from other threads and my own analysis, the problem is that `Lag` (and potentially other window functions) inherits from `Func`, which uses `SQLiteNumericMixin`. When `Lag` is use"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 0,
+          "step": 27,
+          "kind": "emb",
+          "command": "python3 -c \"import sys; content = open('django/db/models/expressions.py', encoding='utf-8').read(); replacement = '     ",
+          "cite_snippet": "DISCUSSION\nThe previous attempt confirmed that `SQLCompiler.compile` does not accept an `extra_context` keyword argument. Looking at its definition in `django/db/models/sql/compiler.py`, it simply calls `node.as_sqlite(...)` or `node.as_sql(...)`. \n\nMost `as_sql` implementations in Django, including"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 42,
+          "kind": "exact",
+          "command": "python3 apply_fix.py",
+          "cite_snippet": "DISCUSSION\nThe previous `apply_fix.py` script was created to safely patch `django/db/models/expressions.py` while avoiding shell `ARG_MAX` limits and regex greediness issues. I have already verified the content of the script. Now I will execute it to apply the permanent fix. The fix involves:\n1.  **"
+        },
+        {
+          "task": "django__django-13449",
+          "thread": 1,
+          "step": 42,
+          "kind": "emb",
+          "command": "python3 apply_fix.py",
+          "cite_snippet": "DISCUSSION\nThe previous `apply_fix.py` script was created to safely patch `django/db/models/expressions.py` while avoiding shell `ARG_MAX` limits and regex greediness issues. I have already verified the content of the script. Now I will execute it to apply the permanent fix. The fix involves:\n1.  **"
+        },
+        {
+          "task": "django__django-11815",
+          "thread": 3,
+          "step": 5,
+          "kind": "emb",
+          "command": "create reproduce_issue.py\nimport enum\nfrom django.conf import settings\nfrom django.db.migrations.serializer import seria",
+          "cite_snippet": "DISCUSSION\nThe `EnumSerializer` in `django/db/migrations/serializer.py` currently serializes an Enum member using its value: `v_string, v_imports = serializer_factory(self.value.value).serialize()`. According to the issue, this leads to problems when the value is a translated string (via `gettext_la"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 3,
+          "step": 8,
+          "kind": "emb",
+          "command": "create reproduce_issue.py\nimport os\nimport django\nfrom django.conf import settings\nfrom django.db import models, connect",
+          "cite_snippet": "DISCUSSION\nI have created the physical app directory `reproduce_app` and its configuration. Now I will update the reproduction script to be a simple standalone script that uses this app. Once updated, I will run it to confirm the bug. Peer threads t0, t1, and t2 have already confirmed that the prima"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 3,
+          "step": 9,
+          "kind": "emb",
+          "command": "python3 reproduce_issue.py",
+          "cite_snippet": "DISCUSSION\nI have set up a physical app directory `reproduce_app` and created a reproduction script `reproduce_issue.py` that uses it. I will now execute this script. Based on the issue description and peer findings, I expect it to fail by showing that `obj.pk` is not `None` after `obj.delete()`, co"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 3,
+          "step": 10,
+          "kind": "exact",
+          "command": "open django/db/models/deletion.py 270",
+          "cite_snippet": "DISCUSSION\nThe reproduction script `reproduce_issue.py` has confirmed the bug. When a model instance with no dependencies is deleted, Django uses a fast-path optimization in `Collector.delete` that returns the count of deleted objects immediately, skipping the code that clears the instance's primary"
+        },
+        {
+          "task": "django__django-11179",
+          "thread": 3,
+          "step": 10,
+          "kind": "emb",
+          "command": "open django/db/models/deletion.py 270",
+          "cite_snippet": "DISCUSSION\nThe reproduction script `reproduce_issue.py` has confirmed the bug. When a model instance with no dependencies is deleted, Django uses a fast-path optimization in `Collector.delete` that returns the count of deleted objects immediately, skipping the code that clears the instance's primary"
+        },
+        {
+          "task": "django__django-13568",
+          "thread": 1,
+          "step": 8,
+          "kind": "exact",
+          "command": "python3 reproduction.py",
+          "cite_snippet": "DISCUSSION\nI have created a reproduction script `reproduction.py`. However, looking at the SHARED LESSONS, it seems other threads (t3, t0) encountered issues with similar reproduction scripts due to import timing and `django.setup()` order. Even though my script was created, I need to execute it to "
+        },
+        {
+          "task": "django__django-13568",
+          "thread": 1,
+          "step": 8,
+          "kind": "emb",
+          "command": "python3 reproduction.py",
+          "cite_snippet": "DISCUSSION\nI have created a reproduction script `reproduction.py`. However, looking at the SHARED LESSONS, it seems other threads (t3, t0) encountered issues with similar reproduction scripts due to import timing and `django.setup()` order. Even though my script was created, I need to execute it to "
+        }
+      ]
+    }
+  },
+  "bootstrap": {
+    "blind_exact": {
+      "diff": -0.12518896275384755,
+      "ci_lo": -0.1475654678186324,
+      "ci_hi": -0.10518206136820223
+    },
+    "blind_emb": {
+      "diff": -0.26238437821171634,
+      "ci_lo": -0.2936985161696902,
+      "ci_hi": -0.226626277904719
+    },
+    "informed_exact": {
+      "diff": 0.1639351086942381,
+      "ci_lo": 0.08382945534901859,
+      "ci_hi": 0.234180998998374
+    },
+    "informed_emb": {
+      "diff": 0.32857012762303717,
+      "ci_lo": 0.20367757736177203,
+      "ci_hi": 0.4136990179673106
+    }
+  },
+  "legacy_coverage_adjusted": {
+    "note": "excludes 142 calls (6 episodes: sympy-23262 all threads, sympy-24066 t1/t2) whose trajectory traces were empty on disk; raw legacy counts them as blind",
+    "n_calls": 1112,
+    "exact_informed": 185,
+    "exact_blind": 51,
+    "emb_informed": 397,
+    "emb_blind": 87,
+    "exact_informed_rate": 0.1664,
+    "exact_blind_rate": 0.0459,
+    "emb_informed_rate": 0.357,
+    "emb_blind_rate": 0.0782
+  }
+}
