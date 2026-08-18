@@ -320,7 +320,7 @@ def smoke_check(base_dir: Path, treat_dir: Path) -> int:
 
     def check(name, cond, detail=""):
         nonlocal ok
-        print(f"  [{'PASS' if cond else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+        print(f"  [{'PASS' if cond else 'FAIL'}] {name}" + (f": {detail}" if detail else ""))
         ok = ok and bool(cond)
 
     print("== Log completeness ==")
@@ -385,12 +385,12 @@ def smoke_check(base_dir: Path, treat_dir: Path) -> int:
               f"| {c['llm_calls_per_task']:.0f} calls/task")
 
     smoke_avg = (cb["cost_per_task"] + ct["cost_per_task"]) / 2 if cb["n_tasks"] and ct["n_tasks"] else 0
-    # micro: 12 tasks x 2 arms; smoke tasks are easy — medium-heavy micro set,
+    # micro: 12 tasks x 2 arms; smoke tasks are easy; medium-heavy micro set,
     # scale by 1.5x as a planning buffer.
     proj = smoke_avg * 12 * 2 * 1.5
     print(f"\n  Projected micro-run OpenRouter cost: ~${proj:.2f} "
           f"(12 tasks x 2 arms x 1.5 difficulty buffer; smoke avg ${smoke_avg:.3f}/task)")
-    print(f"  Hard cap: $40 OpenRouter — {'WITHIN' if proj <= 40 else 'EXCEEDS'} cap")
+    print(f"  Hard cap: $40 OpenRouter, {'WITHIN' if proj <= 40 else 'EXCEEDS'} cap")
     return 0 if ok else 1
 
 
@@ -436,7 +436,7 @@ def write_plots(result: dict, out_dir: Path) -> list:
     # DER bars per matcher
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
     for ax, key, title in zip(axes, ("exact_hits", "emb_hits"),
-                              ("DER — exact command match", "DER — embedding >= 0.9")):
+                              ("DER, exact command match", "DER, embedding >= 0.9")):
         vals = []
         for arm in arms:
             pt = result["der"]["per_arm"][arm]

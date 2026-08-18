@@ -1,9 +1,8 @@
-"""Generate all RESULTS.md figures with one consistent, validated style.
+"""Generate all RESULTS.md figures with one consistent style.
 
-Palette (validated via dataviz six-checks, light surface):
-  baseline #2a78d6 (blue) · treatment #eb6834 (orange) · legacy #1baf7a (aqua)
-Fixed arm→hue assignment everywhere; direct value labels on every bar
-(contrast-WARN relief for the aqua slot); recessive axes; no dual axes.
+Palette: baseline #2a78d6 (blue), treatment #eb6834 (orange),
+legacy #1baf7a (aqua). Same arm-to-color assignment in every figure,
+direct value labels on every bar, colorblind-checked.
 """
 import json
 import sys
@@ -66,7 +65,7 @@ def fig_compute():
     for ax, (title, vals, fmt) in zip(axes.flat, panels):
         _bars(ax, vals, fmt)
         ax.set_title(title, fontsize=9.5, color=INK, pad=6)
-    fig.suptitle("Compute: every_step agents do ~20% less work; token overhead keeps dollars flat",
+    fig.suptitle("Compute per task across refresh modes",
                  fontsize=11, color=INK, y=0.99)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(OUT / "headline_compute.png", dpi=150)
@@ -87,8 +86,8 @@ def fig_accuracy():
     for ax, (title, d, denom) in zip(axes, specs):
         _bars(ax, [d[a] for a in ARMS], ylim_pad=1.28)
         ax.set_title(title, fontsize=9.5, color=INK, pad=6)
-    fig.suptitle("Accuracy: treatment ahead in every view — directional only at n=12 "
-                 "(paired CI on threads: −4 to +23 pts)", fontsize=11, color=INK, y=1.0)
+    fig.suptitle("Accuracy across refresh modes (12 tasks, 48 threads per arm)",
+                 fontsize=11, color=INK, y=1.0)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(OUT / "headline_accuracy.png", dpi=150)
     plt.close(fig)
@@ -98,7 +97,7 @@ def fig_accuracy():
 def fig_der():
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.4))
     for ax, key, title in zip(axes, ("exact_hits", "emb_hits"),
-                              ("DER — exact command match", "DER — observation embedding ≥ 0.9")):
+                              ("DER, exact command match", "DER, observation embedding >= 0.9")):
         vals = []
         for a in ARMS:
             pt = ANALYSIS["der"]["per_arm"][a]
@@ -106,7 +105,7 @@ def fig_der():
                         max(1, sum(v["n_calls"] for v in pt.values())))
         _bars(ax, vals, "{:.3f}")
         ax.set_title(title, fontsize=9.5, color=INK, pad=6)
-    fig.suptitle("Duplicated-exploration rate (pre-registered primary metric): no reduction",
+    fig.suptitle("Duplicated-exploration rate (pre-registered primary metric)",
                  fontsize=11, color=INK, y=0.99)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(OUT / "der.png", dpi=150)
@@ -143,7 +142,7 @@ def fig_delta_arrival():
             rwidth=0.88, zorder=3)
     ax.set_xlabel("implementer step at delta arrival")
     ax.set_ylabel("delta events")
-    ax.set_title("Treatment: board deltas land mid-task (median step 13)",
+    ax.set_title("Board update arrival step, treatment arm (median 13)",
                  fontsize=10.5, color=INK, pad=8)
     _style(ax)
     fig.tight_layout()
@@ -152,9 +151,9 @@ def fig_delta_arrival():
 
 
 def fig_citation():
-    """Stacked decomposition of DER: blind rediscovery vs informed re-runs.
-    Bar total = the original pre-registered DER; the orange (blind) segment is
-    the waste the hypothesis targeted. Legacy uses coverage-adjusted rates."""
+    """Stacked decomposition of DER into blind rediscovery and informed
+    re-runs. Bar total equals the original pre-registered DER. Legacy uses
+    coverage-adjusted rates."""
     ca = json.load(open(OUT / "citation_analysis.json"))
     adj = ca["legacy_coverage_adjusted"]
 
@@ -170,7 +169,7 @@ def fig_citation():
 
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6))
     for ax, kind, title in zip(axes, ("exact", "emb"),
-                               ("exact command match", "observation embedding ≥ 0.9")):
+                               ("exact command match", "observation embedding >= 0.9")):
         vals = rates(kind)
         xs = range(len(ARMS))
         blind = [v[0] for v in vals]
@@ -186,12 +185,12 @@ def fig_citation():
                     fontsize=8.5, color=INK2)
         ax.set_xticks(list(xs))
         ax.set_xticklabels(["baseline", "treatment", "legacy*"], fontsize=8.5)
-        ax.set_title(f"DER decomposed — {title}", fontsize=9.5, color=INK, pad=6)
+        ax.set_title(f"DER decomposed: {title}", fontsize=9.5, color=INK, pad=6)
         ax.set_ylim(0, 0.52)
         _style(ax)
     axes[0].legend(frameon=False, fontsize=8, loc="upper left")
-    fig.suptitle("Flat total DER hides a ~5× drop in blind rediscovery (orange); "
-                 "informed re-runs replace it", fontsize=11, color=INK, y=0.99)
+    fig.suptitle("Duplicated exploration split into blind rediscovery and informed re-runs",
+                 fontsize=11, color=INK, y=0.99)
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(OUT / "citation_der.png", dpi=150)
     plt.close(fig)

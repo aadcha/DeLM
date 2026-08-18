@@ -1,14 +1,14 @@
-# Step-refresh experiment — SMOKE report (protocol step 1)
+# Step-refresh experiment SMOKE report (protocol step 1)
 
-Date: 2026-08-09 · Branch `step-refresh-exp` · 2 smoke tasks (matplotlib, excluded from analysis) · both arms · 1 seed
+Date: 2026-08-09. Branch `step-refresh-exp`. 2 smoke tasks (matplotlib, excluded from analysis), both arms, 1 seed.
 
-## Verdict: smoke PASSED (16/16 checks) — awaiting approval for Modal shakedown
+## Verdict: smoke PASSED (16/16 checks), awaiting approval for Modal shakedown
 
 ## Mechanism verification
 | Check | Result |
 |---|---|
 | Deltas appear in treatment prompts | **97 prompts** contain `[BOARD UPDATE]`; 90 delta events delivered 412 peer entries |
-| Deltas arrive mid-task | arrival steps min 2 / median 8 / max 15 — well inside 50-step delegations |
+| Deltas arrive mid-task | arrival steps min 2 / median 8 / max 15, well inside 50-step delegations |
 | Baseline has zero deltas | 0 delta events, 0 BOARD UPDATE prompts |
 | Prefix byte-identity | `prefix_sha` constant across steps in all 16 delegations (8/arm); unit tests pass |
 | Refresh-mode wiring | all baseline calls tagged `dispatch_only`, all treatment `every_step` |
@@ -29,13 +29,13 @@ via prefix_sha, so the KV-cache-preservation property holds regardless.
 Both smoke tasks solved in both arms (accuracy not interpreted, n=2).
 
 ## Projections vs caps
-- **OpenRouter micro run: ~$10.9** (12 tasks × 2 arms × 1.5 medium/hard buffer
-  at $0.30/task) — cap $40 ✓
-- **Modal micro run: ~$10–15** — 96 sandboxes (12×2×4 threads, 2 CPU/4 GB,
-  ~8–10 min each) ≈ $6; instance-image pulls on Modal ≈ $1–2; official-harness
+- **OpenRouter micro run: ~$10.9** (12 tasks x 2 arms x 1.5 medium/hard buffer
+  at $0.30/task); cap $40 ✓
+- **Modal micro run: ~$10-15**: 96 sandboxes (12x2x4 threads, 2 CPU/4 GB,
+  ~8-10 min each) approx $6; instance-image pulls on Modal approx $1-2; official-harness
   grading (8 per-thread-slot runs, `--modal true`, flag verified in swebench
-  4.1.0) ≈ $3–6 — cap $30 ✓
-- Modal shakedown (2 tasks, both arms + eval): ≈ $1–2.
+  4.1.0) approx $3-6; cap $30 ✓
+- Modal shakedown (2 tasks, both arms + eval): approx $1-2.
 
 ## Environment deviations (documented, none blocking)
 1. Repo code ≠ spec's assumed baseline: DeLM re-renders a windowed board every
@@ -56,5 +56,5 @@ Both smoke tasks solved in both arms (accuracy not interpreted, n=2).
 ## Next (on approval)
 1. MODAL SHAKEDOWN: same 2 smoke tasks, `executor_backend: modal`, official
    harness eval with `--modal true`; verify behavior parity → STOP.
-2. MICRO RUN: 12 subset tasks × both arms, paired, caps $40/$30, abort on
+2. MICRO RUN: 12 subset tasks x both arms, paired, caps $40/$30, abort on
    projection breach.

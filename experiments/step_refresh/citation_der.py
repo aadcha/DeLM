@@ -1,11 +1,11 @@
-"""Citation-aware DER re-analysis (post-hoc, exploratory — NOT pre-registered).
+"""Citation-aware DER re-analysis. Post-hoc and exploratory, not pre-registered.
 
 Splits every DER hit from the micro run into:
 
-  informed  — the matching peer board entry was VISIBLE in the agent's prompt
+  informed:  the matching peer board entry was visible in the agent's prompt
               (raw_input) at the step the duplicated call was issued: the agent
               re-ran something it could see a peer had already done.
-  blind     — no matching peer entry was visible: the agent re-derived the
+  blind:     no matching peer entry was visible: the agent re-derived the
               probe with no way of knowing a peer had done it.
 
 Visibility is ground truth, not modeled: trajectories store the full raw_input
@@ -17,10 +17,10 @@ A stricter "cited" tier flags informed hits whose raw_response (the agent's
 DISCUSSION text that issued the call) explicitly references the board/peers.
 Pattern-based, so treat as a lower bound on deliberate verification.
 
-The hypothesis-resurrection test: does BLIND DER drop in treatment vs baseline
-(paired bootstrap, same 12 tasks, seed 42)? If yes, the pre-registered null was
-a metric artifact (verification counted as waste). If blind DER is flat, the
-null stands on its own terms.
+The question this answers: does blind DER drop in treatment vs baseline
+(paired bootstrap, same 12 tasks, seed 42)? If yes, the pre-registered null
+was a metric artifact, since verification was counted as waste. If blind DER
+is flat, the null stands on its own terms.
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def load_prompts(folder: Path) -> dict:
     """{(task, thread, delegation, call_idx): (raw_input, raw_response)}.
 
     call_idx is the 0-based rank of the tool call within its
-    (task, thread, delegation) episode when sorted by ts — verified to align
+    (task, thread, delegation) episode when sorted by ts, verified to align
     with the implementer trace index (the trace's trailing finish/submit step
     has no tool call and is never referenced).
     """

@@ -9,7 +9,7 @@ PASS_TO_PASS failures with a gold-identical patch, shakedown_treat_t0).
 This script instead uses the official prebuilt `swebench/sweb.eval.x86_64.*`
 registry images (correctly pinned envs) in Modal Sandboxes, applies the
 captured patch to a clean checkout, and runs the OFFICIAL eval script with the
-repo's official-log grader — the same grading path the in-loop reward uses,
+repo's official-log grader, the same grading path the in-loop reward uses,
 but from the captured patch artifact, so patch capture itself is validated.
 
 Usage:
@@ -95,7 +95,7 @@ async def main() -> int:
             p = json.loads(line)
             jobs.append((tid, p["instance_id"], p.get("model_patch", "")))
     if not jobs:
-        print("No predictions_t*.jsonl found — run run_official_eval.py --dry-run first",
+        print("No predictions_t*.jsonl found; run run_official_eval.py --dry-run first",
               file=sys.stderr)
         return 1
     print(f"{len(jobs)} gradings queued (concurrency {args.concurrency})")

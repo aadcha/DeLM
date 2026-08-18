@@ -1,4 +1,4 @@
-# DeLM SWE-bench harness — architecture notes for the step-refresh experiment
+# DeLM SWE-bench harness: architecture notes for the step-refresh experiment
 
 Commit studied: `2d0ea48` (Initial commit), branch `step-refresh-exp`.
 Scope: the SWE-bench path only (`bench_swebench.py` entrypoint).
@@ -13,21 +13,21 @@ bench_swebench.py --config <yaml> --tasks id1,id2
                  └─ PlannerAgent loop (max_attempts) with tools:
                       DelegateTaskTool  ──►  SWEBenchImplementerRunner.run()
                       SubmitTool        ──►  executor.run_tests() (in-container grade)
-                           └─ SWEBenchImplementerAgent.step() × max_steps (50)
+                           └─ SWEBenchImplementerAgent.step() x max_steps (50)
                                 └─ env.step(action) ──► SWEBenchExecutor (docker CLI)
 ```
 
 - One task = N parallel "solver threads" (config `n_solvers`; paper X). Each thread
   has its own PlannerAgent, its own Docker container (`make_env(thread_id)`), and
   delegates to ImplementerAgents. All N threads share one `SharedLessons` board.
-- "Attempt" in the paper ≈ solver thread here. Reward = max over threads (pass@N);
+- "Attempt" in the paper approx solver thread here. Reward = max over threads (pass@N);
   avg@1 = passed_threads / total_threads.
 
 ## (a) Where per-step prompts are assembled
 
 - **Implementer** (the agent that runs tool commands): `SWEBenchImplementerAgent.step()`
   (`src/agents/swebench_implementer_agent.py:306`) calls `build_implementer_prompt(...)`
-  (`src/prompts/swebench_local.py:197`). The prompt is **fully rebuilt every step** —
+  (`src/prompts/swebench_local.py:197`). The prompt is **fully rebuilt every step**;
   this is NOT an append-only chat: memory (compacted, last ~8 records), observation,
   state line, step counter, and the shared-lessons block are re-interpolated each step.
 - Two templates exist:
@@ -40,13 +40,13 @@ bench_swebench.py --config <yaml> --tasks id1,id2
 - **Planner**: `PlannerAgent.step()` (`src/agents/planner_agent.py:161`) rebuilds its
   prompt per attempt, including its own lessons render (window 2000 tokens).
 
-## (b) Where C (board) snapshots are taken — KEY DEVIATION FROM THE EXPERIMENT SPEC
+## (b) Where C (board) snapshots are taken: KEY DEVIATION FROM THE EXPERIMENT SPEC
 
 The spec assumed "each agent snapshots C once at dispatch and is blind until its task
 ends." **The code does not do this.** In the default render mode (`full`):
 
 - The implementer re-renders the board **at every step** inside
-  `SWEBenchImplementerAgent.step()` (lines 322–377): `shared_lessons.render(...)`
+  `SWEBenchImplementerAgent.step()` (lines 322-377): `shared_lessons.render(...)`
   takes a fresh lock-protected snapshot of `_entries`, then applies **windowed,
   priority-based selection** (`read()`/`_select_entries`: dedupe, priority
   FACT/concrete-OBSERVED > FAIL > OBSERVED > TRIED, newest-first, ~1000-token window).
@@ -78,20 +78,20 @@ Adaptation (documented in the spec's own "adapt and document" clause):
   `cached_tokens` in usage.
 
 Board high-water mark: `SharedLessons._entries` list index. With this experiment's
-feature flags (claims disabled, patch_summary latest-wins disabled — the preset's
+feature flags (claims disabled, patch_summary latest-wins disabled; the preset's
 values) the list is strictly append-only, so indices are stable. A new read-only
 accessor `entries_since(k)` returns `(len, entries[k:])` under the lock.
 
 ## (c) Where entries are appended (admission)
 
-`SWEBenchImplementerRunner.run()` (`src/runners/implementer_runner.py:256–307`):
+`SWEBenchImplementerRunner.run()` (`src/runners/implementer_runner.py:256-307`):
 after each LLM response is parsed, the required NOTE section is verified
 (`verify_notes` deterministic mode by default, `src/verifier.py`) and each surviving
 note is admitted via `SharedLessons.note()` (`src/shared_lessons.py:160`), which
 applies type validation, length caps (100 chars; PATCH_SUMMARY 300), the routine-
 TRIED suppression filter, per-delegation caps, then appends to `_entries` and the
 per-task JSONL (`workspace/logs/<run>/lessons/<task>.jsonl`). **Admission timestamps
-(`ts`) and thread/delegation ids are already logged per entry — this gives the
+(`ts`) and thread/delegation ids are already logged per entry, which gives the
 staleness histogram's "admission time" side for free.** We do not modify any of this.
 
 ## (d) Where tool execution happens (→ Modal Sandboxes)
@@ -107,7 +107,7 @@ container for the in-loop reward. The executor is hardcoded at
 Modal port: a `ModalSWEBenchExecutor` with the same interface (`start_container`,
 `execute_command`, `run_tests`, `get_file_content`, `write_file`, `list_files`,
 `cleanup`) backed by `modal.Sandbox` on the same registry image, selected by a new
-`executor_backend: docker|modal` config key. Sandboxes only run tool commands — the
+`executor_backend: docker|modal` config key. Sandboxes only run tool commands; the
 OpenRouter key never leaves the local process (all LLM calls go through local
 `AsyncLLM`). Official-harness evaluation (`swebench` 4.1.0, Modal backend) runs
 post-hoc on the final patches; in-loop `run_tests` rewards are unchanged.
@@ -115,7 +115,7 @@ post-hoc on the final patches; in-loop `run_tests` rewards are unchanged.
 ## Instrumentation surfaces (existing → added)
 
 Existing:
-- `events.jsonl` (`base/engine/async_llm.py`): per LLM call — ts, task_id
+- `events.jsonl` (`base/engine/async_llm.py`): per LLM call: ts, task_id
   (`<task>#t<tid>`), role, model, prompt/completion tokens, authoritative OpenRouter
   cost (`usage.include=True`), latency; cache fields only if top-level.
 - `lessons/<task>.jsonl`: every admitted entry with ts/thread/delegation/type/content.
@@ -125,18 +125,18 @@ Existing:
 
 Added for this experiment (logging only, no behavior change):
 - events.jsonl: nested `prompt_tokens_details.cached_tokens` extraction (Gemini
-  implicit-cache hits were invisible before); per-call meta via contextvar — phase,
+  implicit-cache hits were invisible before); per-call meta via contextvar: phase,
   step, thread, delegation, board_len_seen, refresh_mode, prompt_chars, prefix_sha.
-- `deltas.jsonl`: one row per delta injection — task, thread, delegation, step,
+- `deltas.jsonl`: one row per delta injection: task, thread, delegation, step,
   entry indices/types/writer-threads.
-- `tool_calls.jsonl`: one row per executed command — task, thread, delegation, step,
+- `tool_calls.jsonl`: one row per executed command: task, thread, delegation, step,
   ts, raw + normalized command, exit code, observation text (truncated) + hash.
 - `sandbox_lifecycle.jsonl` (Modal arm): create/teardown/runtime per sandbox.
 
 ## Other notes / gotchas
 
 - `SWEBenchRunner` (solver_thread) and the planner see the board via windowed
-  renders; we leave planner behavior UNTOUCHED in both arms — arms differ only in
+  renders; we leave planner behavior UNTOUCHED in both arms; arms differ only in
   implementer prompt assembly.
 - Config preset `config/presets/swebench_gemini.yaml` = paper's Gemini setup:
   `google/gemini-3-flash-preview` via OpenRouter (slug verified live), n_solvers=2,
@@ -144,7 +144,7 @@ Added for this experiment (logging only, no behavior change):
   verifier, patch_summary on, claims off. The experiment uses n_solvers=4 (spec:
   X=4) and raises the wall-clock cap for the LOCAL smoke only (x86 emulation on
   Apple Silicon via colima is slow; Modal is x86-native so caps revert there).
-- `no_progress` early stop (8 identical commands) and step/exec timeouts exist —
+- `no_progress` early stop (8 identical commands) and step/exec timeouts exist;
   relevant when interpreting DER denominators.
 - Entries have no ids; index order in the per-task JSONL matches `_entries` order
   under this experiment's flags (append-only; the PATCH_SUMMARY latest-wins
